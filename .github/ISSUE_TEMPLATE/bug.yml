@@ -1,0 +1,23 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong?
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Full game or Demo?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: UE4SS.log
+      description: 'Attach `FFRS\Binaries\Win64\ue4ss\UE4SS.log`. If the file is not there, say so.'
+    validations:
+      required: true
