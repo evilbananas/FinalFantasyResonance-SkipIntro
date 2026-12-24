@@ -17,3 +17,37 @@ pcall(RegisterHook, "/Script/EnhancedUI.CPP_EU_WBP_Activatable:FinishedOpen", fu
         screen:InputDecide(0)
     end)
 end)
+
+-- The game waits for its shaders before the title screen. Compiling them in bigger batches gets there sooner.
+local BATCH_SIZE = "r.ShaderPipelineCache.BatchSize"
+local BATCH_TIME = "r.ShaderPipelineCache.BatchTime"
+
+local function setShaderBatches(context, size, time)
+    local system = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    system:ExecuteConsoleCommand(context, BATCH_SIZE .. " " .. size, nil)
+    system:ExecuteConsoleCommand(context, BATCH_TIME .. " " .. time, nil)
+    -- The two settings are only read when the batch mode is set. Fast is the mode the game starts in.
+    system:ExecuteConsoleCommand(context, "r.ShaderPipelineCache.SetBatchMode Fast", nil)
+end
+
+local normalSize, normalTime
+local usedBigBatches = false
+
+-- This runs on every level load, but only the first one counts
+RegisterInitGameStatePostHook(function(context)
+    if usedBigBatches then return end
+    usedBigBatches = true
+    local system = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    normalSize = system:GetConsoleVariableIntValue(BATCH_SIZE)
+    normalTime = system:GetConsoleVariableFloatValue(BATCH_TIME)
+    setShaderBatches(context:get(), 1000, 0)
+end)
+
+-- Put the normal shader settings back at the title screen
+NotifyOnNewObject("/Game/UI/Title/WBP_TitleLayout.WBP_TitleLayout_C", function(title)
+    ExecuteInGameThreadAfterFrames(1, function()
+        if not normalSize or not title:IsValid() then return end
+        setShaderBatches(title, normalSize, normalTime)
+        normalSize = nil
+    end)
+end)
