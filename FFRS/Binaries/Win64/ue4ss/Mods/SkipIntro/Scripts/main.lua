@@ -6,6 +6,10 @@ end)
 -- Demo only: hide the "thank you" screen as it's created, then confirm it like pressing F
 NotifyOnNewObject("/Game/UI/DemoIntroduction/WBP_DemoIntroductionLayout.WBP_DemoIntroductionLayout_C", function(screen)
     screen:SetRenderOpacity(0.0)
+    -- The game waits for this screen's animation, which can only be sped up once it's playing
+    ExecuteInGameThreadAfterFrames(1, function()
+        screen:SetPlaybackSpeed(screen.A_Display, 100.0)
+    end)
 end)
 
 pcall(RegisterHook, "/Script/EnhancedUI.CPP_EU_WBP_Activatable:FinishedOpen", function(ctx)
@@ -15,6 +19,8 @@ pcall(RegisterHook, "/Script/EnhancedUI.CPP_EU_WBP_Activatable:FinishedOpen", fu
     ExecuteInGameThreadAfterFrames(1, function()
         screen:OnRequestClose()
         screen:InputDecide(0)
+        -- Closing the screen plays the animation again at normal speed
+        screen:SetPlaybackSpeed(screen.A_Display, 100.0)
     end)
 end)
 
